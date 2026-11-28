@@ -221,6 +221,7 @@ button,.ni,.vc,.mt{cursor:pointer;touch-action:manipulation}
 <base target="_blank">
 <base target="_blank">
 <base target="_blank">
+<base target="_blank">
 </head>
 <body>
 <div id="app"></div>
@@ -789,7 +790,7 @@ function renderLive(){
    <h2 class="h1" style="margin:14px 0 0">${esc(l.title)}</h2>
    <div class="ab"><span>${av(l.hostId,44)}</span><div><b>${esc(nm(l.hostId,l.hostName))}</b><div class="sub" id="ln"></div></div><span class="sp"></span>
    ${host?`<button class="btn" onclick="A.mic()">🎙️ Micro</button><button class="btn" id="bcam" onclick="A.toggleCam()">📷 Caméra</button><button class="btn" id="bscr" onclick="A.toggleScr()">🖥 Écran</button><select style="width:auto;margin:0" title="Affichage" onchange="A.layout(this.value)"><option value="pip" ${l.layout!=="cam"&&l.layout!=="scr"?"selected":""}>Écran + petite cam</option><option value="cam" ${l.layout==="cam"?"selected":""}>Cam en grand</option><option value="scr" ${l.layout==="scr"?"selected":""}>Écran en grand</option></select><button class="btn" onclick="A.livePoll()">📊 Sondage</button><label class="btn">🖼 Image<input type="file" accept="image/*" hidden onchange="A.liveImg(this)"></label><label class="btn" title="Change la miniature affichée sur l'accueil">🖼 Miniature<input type="file" accept="image/*" hidden onchange="A.liveThumb(this)"></label><button class="btn" onclick="A.music()">🎵 Musique</button><button class="btn" onclick="A.rmImg()">Retirer l'image</button><button class="dg" onclick="A.endLive()">Terminer</button>`
-   :${donBtn(l.hostId)}<button class="fol ${fl?"on":""}" onclick="A.follow('${l.hostId}')">${fl?"✓ Abonné":"+ S'abonner"}</button><button class="btn" onclick="A.home()">Quitter</button>`}</div>
+   :`${donBtn(l.hostId)}<button class="fol ${fl?"on":""}" onclick="A.follow('${l.hostId}')">${fl?"✓ Abonné":"+ S'abonner"}</button><button class="btn" onclick="A.home()">Quitter</button>`}</div>
    <div id="lpoll"></div></div>
    <div class="chat"><h4 style="margin:0 0 8px">💬 Chat en direct</h4><div class="msgs" id="lchat"></div>
     <div style="margin:8px 0">${["❤️","🔥","😂","👏","😮"].map(e=>`<button class="chip" onclick="A.react('${e}')">${e}</button>`).join(" ")}</div>
