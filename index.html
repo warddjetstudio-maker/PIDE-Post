@@ -222,6 +222,7 @@ button,.ni,.vc,.mt{cursor:pointer;touch-action:manipulation}
 <base target="_blank">
 <base target="_blank">
 <base target="_blank">
+<base target="_blank">
 </head>
 <body>
 <div id="app"><div style="display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;gap:16px;background:#0f0f17;color:#9a9ab8;font:14px system-ui,sans-serif"><div style="font-weight:900;font-size:38px;letter-spacing:-.5px;background:linear-gradient(90deg,#00e5ff,#ff2bd6);-webkit-background-clip:text;background-clip:text;color:transparent">PIDE Post</div><div style="display:flex;align-items:center;gap:10px"><span style="width:18px;height:18px;border:3px solid #252540;border-top-color:#00e5ff;border-radius:50%;animation:pp-spin 1s linear infinite;display:inline-block"></span>Chargement…</div></div><style>@keyframes pp-spin{to{transform:rotate(360deg)}}</style></div>
@@ -696,7 +697,30 @@ function leaveLive(){if(!L)return;clearInterval(L.hb);clearInterval(L.hlT);clear
   if(L.musEl){try{L.musEl.pause();L.musEl.onended=null}catch(e){}}if(L.actx)L.actx.close().catch(()=>{});
   if(!L.host)updateDoc(lref(L.id),{["rtc."+S.user.uid]:deleteField()}).catch(()=>{});
   L=null}
-/* --- côté créateur --- */
+/* --- Mix micro + musique : UN SEUL track audio part vers les spectateurs (WebRTC) ---
+   Le micro et la musique passent par un AudioContext. S'il est "suspended" (créé hors d'un geste
+   utilisateur), TOUT est silencieux côté spectateurs : c'etait le bug du micro. */
+function ensureMix(stream){
+  if(!L?.host)return false;
+  try{
+    const AC=window.AudioContext||window.webkitAudioContext;
+    L.actx=L.actx||new AC();
+    if(L.actx.state==="suspended")L.actx.resume().catch(()=>{});
+    if(!L.musDest){
+      L.musDest=L.actx.createMediaStreamDestination();
+      L.micGain=L.actx.createGain();L.micGain.gain.value=(L.micVol??1);L.micGain.connect(L.musDest);
+      L.musGain=L.actx.createGain();L.musGain.gain.value=(L.musVol??1);L.musGain.connect(L.musDest);
+      L.musGain.connect(L.actx.destination); // le createur entend la musique en local (casque conseille pour eviter l'echo)
+    }
+    if(!L.micSrc&&stream){L.micSrc=L.actx.createMediaStreamSource(stream);L.micSrc.connect(L.micGain)}
+    if(!L.musTrack){
+      L.musTrack=L.musDest.stream.getAudioTracks()[0];
+      Object.values(L.pcs||{}).forEach(addTracks); // brancher ce track aux spectateurs deja connectes
+    }
+    return true;
+  }catch(e){console.warn("mix",e);return false}
+}
+/* --- cote createur --- */
 function addTracks(pc){
   if(!L||pc.connectionState==="closed")return;
   if(L.musTrack){if(!pc._snd[L.musTrack.id])pc._snd[L.musTrack.id]=pc.addTrack(L.musTrack,L.musDest.stream)}
@@ -737,6 +761,9 @@ async function joinLive(id){
   const uid=S.user.uid,pc=new RTCPeerConnection(ICE),au=new Audio();au.autoplay=true;
   L={id,host:false,un:[],msgs:[],t0:Date.now(),info:l,pc,audio:au};
   S.view={t:"live",id};render();listenLive(id);
+  // Correctif : si play() est bloque par la politique d'autoplay, on (re)lance l'audio au premier clic/toucher.
+  const unlock=()=>{if(!L)return;Object.values(L.aul||{}).forEach(a=>a.play().catch(()=>{}))};
+  addEventListener("pointerdown",unlock,{once:true});L.un.push(()=>removeEventListener("pointerdown",unlock));
   pc.ontrack=e=>{if(!L)return;const st=e.streams[0];if(e.track.kind==="audio"){L.aul=L.aul||{};if(!L.aul[st.id]){const a=new Audio();a.autoplay=true;L.aul[st.id]=a}L.aul[st.id].srcObject=st;L.aul[st.id].play().catch(()=>{})}else{(L.rs=L.rs||{})[st.id]=st;drawVideo()}};
   try{await updateDoc(lref(id),{["rtc."+uid]:{j:Date.now()}})}catch(e){toast("Connexion au live impossible");leaveLive();S.view={t:"feed"};return render()}
   if(!L||L.id!==id)return;
@@ -1077,14 +1104,17 @@ const A=window.A={
     const t=$("lt").value.trim();if(t.length<3)return showErr("Donne un titre au live (3 caractères min.).");
     let thumb="";const tf=$("lth").files[0];
     if(tf){try{thumb=await shrink(tf,640,.7)}catch(e){return showErr(errMsg(e))}if(thumb.length>600000)return showErr("Miniature trop lourde : choisis une autre image.")}
-    let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}})}catch(e){return showErr("Micro refusé ou introuvable : autorise-le dans le navigateur.")}
+    // CORRECTIF AUDIO : l'AudioContext DOIT etre cree et resume dans le geste utilisateur (ce clic).
+    // Cree apres un await (getUserMedia / Firestore), il demarre "suspended" : micro et musique
+    // deviennent inaudibles pour tous les spectateurs.
+    let preAC=null;try{const AC0=window.AudioContext||window.webkitAudioContext;preAC=new AC0();if(preAC.state==="suspended")preAC.resume().catch(()=>{})}catch(e){}
+    let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}})}catch(e){try{preAC&&preAC.close()}catch(_){};return showErr("Micro refusé ou introuvable : autorise-le dans le navigateur.")}
     const uid=S.user.uid;let id;
     try{id=(await addDoc(collection(db,"posts"),{title:t,text:"",tags:[],imgs:[],thumb,cat:"Live",mood:"",place:"",link:"",authorId:uid,authorName:S.me.name,likes:0,comments:0,views:0,clicks:0,impressions:0,createdAt:serverTimestamp(),live:true,liveOn:true,beat:serverTimestamp(),n:0,mic:true,camSid:null,scrSid:null,layout:"pip"})).id}
     catch(e){stream.getTracks().forEach(x=>x.stop());return showErr(errMsg(e))}
     L={id,host:true,un:[],msgs:[],t0:Date.now(),info:{hostId:uid,hostName:S.me.name,title:t,n:0,mic:true},pcs:{},stream,n:0,hl:[],act:0};
-    try{const AC=window.AudioContext||window.webkitAudioContext;L.actx=new AC();L.musDest=L.actx.createMediaStreamDestination();
-      L.micGain=L.actx.createGain();L.micGain.gain.value=1;L.micSrc=L.actx.createMediaStreamSource(stream);
-      L.micSrc.connect(L.micGain);L.micGain.connect(L.musDest);L.musTrack=L.musDest.stream.getAudioTracks()[0]}catch(e){console.warn("mix",e)}
+    if(preAC&&preAC.state!=="closed")L.actx=preAC; // contexte cree dans le clic : il est deja "running"
+    ensureMix(stream);
     L.hb=setInterval(()=>updateDoc(lref(id),{beat:serverTimestamp()}).catch(()=>{}),20000);
     L.hlT=setInterval(hlTick,HL_EVERY);
     L.un.push(onSnapshot(lref(id),sn=>{if(!L||L.id!==id||!sn.exists())return;const d=sn.data();L.info={...d,hostId:d.authorId,hostName:d.authorName};L.poll=d.lpoll||null;L.votes=d.lvotes||{};drawMic();drawVideo();drawPoll();hostSync(d)}));
@@ -1154,13 +1184,13 @@ const A=window.A={
       L.musEl.onended=()=>{if(m.mode==="single")return A.musStop();if(!m.list.length)return;m.cur=(m.cur+1)%m.list.length;A.musPlay(m.cur)}}
     A.musDraw()},
   musPlay(i){const m=L.music;if(!m.list.length)return;if(i==null)i=m.cur||0;m.cur=Math.min(i,m.list.length-1);
-    if(!L.actx){const AC=window.AudioContext||window.webkitAudioContext;L.actx=new AC();L.musDest=L.actx.createMediaStreamDestination()}
+    if(!ensureMix(L.stream))return alert("Le mixage audio n'a pas pu demarrer : recharge la page et relance le live.");
     L.actx.resume().catch(()=>{});
-    if(!L.musEl){L.musEl=new Audio();L.musSrc=L.actx.createMediaElementSource(L.musEl);L.musGain=L.actx.createGain();L.musGain.gain.value=L.musVol??1;L.musSrc.connect(L.musGain);L.musGain.connect(L.musDest);L.musGain.connect(L.actx.destination)}
+    if(!L.musEl){L.musEl=new Audio();L.musEl.preload="auto";L.musSrc=L.actx.createMediaElementSource(L.musEl);L.musSrc.connect(L.musGain);L.musGain.connect(L.actx.destination)}
+    L.musGain.gain.value=L.musVol??1;L.micGain.gain.value=L.micVol??1;
     L.musEl.src=m.list[m.cur].src;L.musEl.loop=m.mode==="loop";
     L.musEl.onended=()=>{if(m.mode==="single")return A.musStop();m.cur=(m.cur+1)%m.list.length;A.musPlay(m.cur)};
     L.musEl.play().catch(()=>{});
-    if(!L.musTrack){L.musTrack=L.musDest.stream.getAudioTracks()[0];Object.values(L.pcs).forEach(addTracks)}
     updateDoc(lref(L.id),{music:{on:true,name:m.list[m.cur].name}}).catch(()=>{});
     m.on=true;drawMic();if($("musl"))A.musDraw()},
   musStop(){const m=L.music;if(L.musEl){L.musEl.pause();L.musEl.onended=null}
