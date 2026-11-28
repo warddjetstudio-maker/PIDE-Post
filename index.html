@@ -220,6 +220,7 @@ button,.ni,.vc,.mt{cursor:pointer;touch-action:manipulation}
 <base target="_blank">
 <base target="_blank">
 <base target="_blank">
+<base target="_blank">
 </head>
 <body>
 <div id="app"></div>
@@ -748,7 +749,7 @@ async function joinLive(id){
         await updateDoc(lref(id),{["rtc."+uid+".a"]:{type:pc.localDescription.type,sdp:pc.localDescription.sdp,rev:o.rev}})}catch(e){console.warn("answer",e)}}}))}
 function addMsg(m){const b=$("lchat");if(!b)return;const d=document.createElement("div");d.className="msg";d.innerHTML=av(m.uid,28)+`<div><b>${esc(m.name)}</b> ${esc(m.text)}</div>`;b.appendChild(d);b.scrollTop=b.scrollHeight}
 function floatRx(e){const st=$("stage");if(!st)return;const x=document.createElement("span");x.className="rx";x.textContent=e;x.style.left=(8+Math.random()*80)+"%";st.appendChild(x);setTimeout(()=>x.remove(),2700)}
-function drawMic(){const m=$("mic"),n=$("ln"),k=L.info?.n||0;if(m)m.textContent=(L.info?.mic===false?"🔇 Micro coupé":"🎙️ Le créateur parle en direct")+(L?.music?.on&&L.music.list[L.music.cur]?" · 🎵 "+esc(L.music.list[L.music.cur].name):"");if(n)n.textContent=k+" spectateur"+(k>1?"s":"")}
+function drawMic(){const m=$("mic"),n=$("ln"),k=L.info?.n||0;if(m)m.textContent=(L.info?.mic===false?"🔇 Micro coupé":"🎙️ Le créateur parle en direct")+(L.info?.music?.on?" · 🎵 "+esc(L.info.music.name||""):"");if(n)n.textContent=k+" spectateur"+(k>1?"s":"")}
 function drawImg(){const st=$("stage");if(!st)return;let im=$("simg");if(!L.img){im?.remove();return}
   if(!im){im=document.createElement("img");im.id="simg";im.className="si";st.prepend(im)}im.src=L.img}
 function pipDrag(pw){
@@ -1109,7 +1110,6 @@ const A=window.A={
     addDoc(collection(db,"posts",L.id,"comments"),{kind:"chat",uid:S.user.uid,name:S.me.name,text:t,createdAt:serverTimestamp()}).catch(e=>alert(errMsg(e)))},
   react(e){const n=Date.now();if(n-(L.lr||0)<800)return;L.lr=n;
     addDoc(collection(db,"posts",L.id,"comments"),{kind:"react",uid:S.user.uid,e,c:n,createdAt:serverTimestamp()}).catch(()=>{})},
-  sound(){const p=[L.audio,...Object.values(L.aul||{})].filter(Boolean);Promise.all(p.map(a=>a.play())).then(()=>toast("Son activé"),()=>toast("Clique sur la page puis réessaie"))},
   async toggleCam(){if(!L?.host)return;if(L.camTrack)return A.stopTrack("cam");
     let st;try{st=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:854},height:{ideal:480},frameRate:{ideal:24}},audio:false})}
     catch(e){return alert("Caméra refusée ou introuvable : autorise-la dans le navigateur.")}
@@ -1160,9 +1160,10 @@ const A=window.A={
     L.musEl.onended=()=>{if(m.mode==="single")return A.musStop();m.cur=(m.cur+1)%m.list.length;A.musPlay(m.cur)};
     L.musEl.play().catch(()=>{});
     if(!L.musTrack){L.musTrack=L.musDest.stream.getAudioTracks()[0];Object.values(L.pcs).forEach(addTracks)}
+    updateDoc(lref(L.id),{music:{on:true,name:m.list[m.cur].name}}).catch(()=>{});
     m.on=true;drawMic();if($("musl"))A.musDraw()},
   musStop(){const m=L.music;if(L.musEl){L.musEl.pause();L.musEl.onended=null}
-    if(L.musTrack&&L.host){Object.values(L.pcs).forEach(pc=>{const sd=pc._snd?.[L.musTrack.id];if(sd){try{pc.removeTrack(sd)}catch(e){}delete pc._snd[L.musTrack.id]}});L.musTrack=null}
+    updateDoc(lref(L.id),{music:{on:false,name:""}}).catch(()=>{});
     if(m)m.on=false;drawMic();if($("musl"))A.musDraw()},
   musDel(i){const m=L.music;m.list.splice(i,1);
     if(!m.list.length)return A.musStop();
