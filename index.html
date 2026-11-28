@@ -697,9 +697,9 @@ function leaveLive(){if(!L)return;clearInterval(L.hb);clearInterval(L.hlT);clear
 /* --- côté créateur --- */
 function addTracks(pc){
   if(!L||pc.connectionState==="closed")return;
-  L.stream.getTracks().forEach(t=>{if(!pc._snd[t.id])pc._snd[t.id]=pc.addTrack(t,L.stream)});
-  [["camTrack","camStream"],["scrTrack","scrStream"]].forEach(([a,b])=>{const t=L[a];if(t&&!pc._snd[t.id])pc._snd[t.id]=pc.addTrack(t,L[b])});
-  if(L.musTrack&&!pc._snd[L.musTrack.id])pc._snd[L.musTrack.id]=pc.addTrack(L.musTrack,L.musDest.stream)}
+  if(L.musTrack){if(!pc._snd[L.musTrack.id])pc._snd[L.musTrack.id]=pc.addTrack(L.musTrack,L.musDest.stream)}
+  else L.stream.getTracks().forEach(t=>{if(!pc._snd[t.id])pc._snd[t.id]=pc.addTrack(t,L.stream)});
+  [["camTrack","camStream"],["scrTrack","scrStream"]].forEach(([a,b])=>{const t=L[a];if(t&&!pc._snd[t.id])pc._snd[t.id]=pc.addTrack(t,L[b])})}
 async function offer(vid,pc){if(!L||pc.signalingState!=="stable")return;
   try{const o=await pc.createOffer();if(pc.signalingState!=="stable")return;await pc.setLocalDescription(o);await waitIce(pc);
     pc._rev=Date.now();await updateDoc(lref(L.id),{["rtc."+vid+".o"]:{type:pc.localDescription.type,sdp:pc.localDescription.sdp,rev:pc._rev}})}catch(e){console.warn("offer",e)}}
@@ -788,7 +788,7 @@ function renderLive(){
    <h2 class="h1" style="margin:14px 0 0">${esc(l.title)}</h2>
    <div class="ab"><span>${av(l.hostId,44)}</span><div><b>${esc(nm(l.hostId,l.hostName))}</b><div class="sub" id="ln"></div></div><span class="sp"></span>
    ${host?`<button class="btn" onclick="A.mic()">🎙️ Micro</button><button class="btn" id="bcam" onclick="A.toggleCam()">📷 Caméra</button><button class="btn" id="bscr" onclick="A.toggleScr()">🖥 Écran</button><select style="width:auto;margin:0" title="Affichage" onchange="A.layout(this.value)"><option value="pip" ${l.layout!=="cam"&&l.layout!=="scr"?"selected":""}>Écran + petite cam</option><option value="cam" ${l.layout==="cam"?"selected":""}>Cam en grand</option><option value="scr" ${l.layout==="scr"?"selected":""}>Écran en grand</option></select><button class="btn" onclick="A.livePoll()">📊 Sondage</button><label class="btn">🖼 Image<input type="file" accept="image/*" hidden onchange="A.liveImg(this)"></label><label class="btn" title="Change la miniature affichée sur l'accueil">🖼 Miniature<input type="file" accept="image/*" hidden onchange="A.liveThumb(this)"></label><button class="btn" onclick="A.music()">🎵 Musique</button><button class="btn" onclick="A.rmImg()">Retirer l'image</button><button class="dg" onclick="A.endLive()">Terminer</button>`
-   :`<button class="btn" onclick="A.sound()">🔊 Activer le son</button>${donBtn(l.hostId)}<button class="fol ${fl?"on":""}" onclick="A.follow('${l.hostId}')">${fl?"✓ Abonné":"+ S'abonner"}</button><button class="btn" onclick="A.home()">Quitter</button>`}</div>
+   :${donBtn(l.hostId)}<button class="fol ${fl?"on":""}" onclick="A.follow('${l.hostId}')">${fl?"✓ Abonné":"+ S'abonner"}</button><button class="btn" onclick="A.home()">Quitter</button>`}</div>
    <div id="lpoll"></div></div>
    <div class="chat"><h4 style="margin:0 0 8px">💬 Chat en direct</h4><div class="msgs" id="lchat"></div>
     <div style="margin:8px 0">${["❤️","🔥","😂","👏","😮"].map(e=>`<button class="chip" onclick="A.react('${e}')">${e}</button>`).join(" ")}</div>
@@ -1080,6 +1080,9 @@ const A=window.A={
     try{id=(await addDoc(collection(db,"posts"),{title:t,text:"",tags:[],imgs:[],thumb,cat:"Live",mood:"",place:"",link:"",authorId:uid,authorName:S.me.name,likes:0,comments:0,views:0,clicks:0,impressions:0,createdAt:serverTimestamp(),live:true,liveOn:true,beat:serverTimestamp(),n:0,mic:true,camSid:null,scrSid:null,layout:"pip"})).id}
     catch(e){stream.getTracks().forEach(x=>x.stop());return showErr(errMsg(e))}
     L={id,host:true,un:[],msgs:[],t0:Date.now(),info:{hostId:uid,hostName:S.me.name,title:t,n:0,mic:true},pcs:{},stream,n:0,hl:[],act:0};
+    try{const AC=window.AudioContext||window.webkitAudioContext;L.actx=new AC();L.musDest=L.actx.createMediaStreamDestination();
+      L.micGain=L.actx.createGain();L.micGain.gain.value=1;L.micSrc=L.actx.createMediaStreamSource(stream);
+      L.micSrc.connect(L.micGain);L.micGain.connect(L.musDest);L.musTrack=L.musDest.stream.getAudioTracks()[0]}catch(e){console.warn("mix",e)}
     L.hb=setInterval(()=>updateDoc(lref(id),{beat:serverTimestamp()}).catch(()=>{}),20000);
     L.hlT=setInterval(hlTick,HL_EVERY);
     L.un.push(onSnapshot(lref(id),sn=>{if(!L||L.id!==id||!sn.exists())return;const d=sn.data();L.info={...d,hostId:d.authorId,hostName:d.authorName};L.poll=d.lpoll||null;L.votes=d.lvotes||{};drawMic();drawVideo();drawPoll();hostSync(d)}));
@@ -1131,7 +1134,13 @@ const A=window.A={
     <div class="sub" style="margin:6px 0">Mode de lecture :</div>
     <div class="chips">${[["loop","🔁 En boucle"],["single","1️⃣ Une seule fois"],["playlist","📃 Playlist"]].map(x=>`<button class="chip ${m.mode===x[0]?"on":""}" onclick="A.musMode('${x[0]}')">${x[1]}</button>`).join("")}</div>
     <div id="musl">${m.list.length?m.list.map((x,i)=>`<div class="sr"><span>🎵 ${m.on&&i===m.cur?"▶ ":""}${esc(x.name)}</span><span><button class="btn" onclick="A.musPlay(${i})">Lire</button> <button class="dg" onclick="A.musDel(${i})">Suppr.</button></span></div>`).join(""):`<div class="sub">Aucune musique ajoutée pour l'instant.</div>`}</div>
+    <div class="sub" style="margin:12px 0 4px">🎙️ Volume du micro : <b id="mv">${Math.round((L.micVol??1)*100)}%</b></div>
+    <input type="range" min="0" max="150" value="${Math.round((L.micVol??1)*100)}" oninput="A.micVol(this.value/100);document.getElementById('mv').textContent=this.value+'%'">
+    <div class="sub" style="margin:10px 0 4px">🎵 Volume de la musique : <b id="uv">${Math.round((L.musVol??1)*100)}%</b></div>
+    <input type="range" min="0" max="150" value="${Math.round((L.musVol??1)*100)}" oninput="A.musVol(this.value/100);document.getElementById('uv').textContent=this.value+'%'">
     <div style="margin-top:12px">${m.on?`<button class="dg" onclick="A.musStop()">⏹ Arrêter la musique</button>`:`<button class="pri" onclick="A.musPlay(0)" ${m.list.length?"":"disabled"}>▶ Lire</button>`} <button class="btn" onclick="A.close()">Fermer</button></div></div></div>`},
+  musVol(v){L.musVol=+v;if(L.musGain)L.musGain.gain.value=+v},
+  micVol(v){L.micVol=+v;if(L.micGain)L.micGain.gain.value=+v},
   async musAdd(inp){const m=L.music;
     for(const f of inp.files){
       if(!f.type.startsWith("audio/")){toast("Seuls les fichiers audio sont acceptés");continue}
@@ -1146,7 +1155,7 @@ const A=window.A={
   musPlay(i){const m=L.music;if(!m.list.length)return;if(i==null)i=m.cur||0;m.cur=Math.min(i,m.list.length-1);
     if(!L.actx){const AC=window.AudioContext||window.webkitAudioContext;L.actx=new AC();L.musDest=L.actx.createMediaStreamDestination()}
     L.actx.resume().catch(()=>{});
-    if(!L.musEl){L.musEl=new Audio();L.musSrc=L.actx.createMediaElementSource(L.musEl);L.musSrc.connect(L.musDest);L.musSrc.connect(L.actx.destination)}
+    if(!L.musEl){L.musEl=new Audio();L.musSrc=L.actx.createMediaElementSource(L.musEl);L.musGain=L.actx.createGain();L.musGain.gain.value=L.musVol??1;L.musSrc.connect(L.musGain);L.musGain.connect(L.musDest);L.musGain.connect(L.actx.destination)}
     L.musEl.src=m.list[m.cur].src;L.musEl.loop=m.mode==="loop";
     L.musEl.onended=()=>{if(m.mode==="single")return A.musStop();m.cur=(m.cur+1)%m.list.length;A.musPlay(m.cur)};
     L.musEl.play().catch(()=>{});
