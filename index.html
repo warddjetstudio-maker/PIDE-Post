@@ -1,16 +1,3 @@
-
-
-
-
-
-
-
-
-
-
-
-
-
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -104,7 +91,7 @@ body.light{--bg:#f3f3fa;--sf:#fff;--sf2:#e4e4f0;--tx:#15151f;--mu:#62627a}
 .dg{background:#ff3b5c;color:#fff;border:0;border-radius:20px;padding:8px 16px;cursor:pointer;font-weight:600}
 .dot{display:inline-flex;width:28px;height:28px;border-radius:50%;cursor:pointer;border:3px solid transparent;vertical-align:middle}.dot.on{border-color:var(--tx)}
 .bell{position:relative;cursor:pointer;font-size:20px}.bell b{position:absolute;top:-6px;right:-9px;background:var(--c2);color:#fff;border-radius:9px;font-size:11px;padding:0 5px}
-.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:10px 20px;border-radius:22px;z-index:50;font-weight:600}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:10px 20px;border-radius:22px;z-index:150;font-weight:600}
 .nt{display:flex;gap:12px;align-items:center;padding:12px;border-radius:12px;cursor:pointer}.nt:hover{background:var(--sf2)}.nt.un{background:var(--sf)}
 .lv{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:20px}@media(max-width:1000px){.lv{grid-template-columns:1fr}}
 .stage{position:relative;aspect-ratio:16/9;border-radius:var(--r);overflow:hidden;background:#000;color:#fff}
@@ -151,6 +138,9 @@ body.light{--bg:#f3f3fa;--sf:#fff;--sf2:#e4e4f0;--tx:#15151f;--mu:#62627a}
 .mt .ck{position:absolute;top:6px;right:6px;background:#000a;color:#fff;border-radius:50%;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-size:14px}
 .mt.on .ck{background:var(--c1);color:#000}
 .mt .msc{position:absolute;left:6px;bottom:6px;max-width:80%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;background:#000b;color:#fff;border-radius:6px;padding:1px 6px;font-size:11px}
+.mt .edb{position:absolute;left:6px;top:6px;background:#000b;color:#fff;border:0;border-radius:8px;padding:2px 8px;font-size:13px;cursor:pointer;z-index:2}
+.mt .edb:hover{background:var(--c1);color:#000}
+.mt .edd{position:absolute;left:6px;bottom:6px;background:var(--c2);color:#fff;border-radius:6px;padding:0 6px;font-size:10px}
 /* Icônes du menu (SVG légers) */
 .ni .ico{width:22px;height:22px;flex:none;display:inline-block;background:currentColor;-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat}
 .ico.i-home{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 3 2 12h3v9h5v-6h4v6h5v-9h3z'/%3E%3C/svg%3E")}
@@ -167,6 +157,39 @@ body.light{--bg:#f3f3fa;--sf:#fff;--sf2:#e4e4f0;--tx:#15151f;--mu:#62627a}
 
 #inter img{width:100%;max-height:60vh;object-fit:contain;display:block}
 #inter .tc{width:100%;min-height:220px;display:flex}
+
+/* ===== STORY (plusieurs photos d'un même post dans Live Rest) ===== */
+.story{position:relative;width:100%;height:100%;border-radius:var(--r);overflow:hidden;background:#0007;user-select:none}
+.sti{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:none}
+.sti.on{display:block}
+.sbars{position:absolute;top:6px;left:6px;right:6px;display:flex;gap:4px;z-index:4}
+.sbars i{flex:1;height:3px;background:#fff5;border-radius:2px;overflow:hidden}
+.sbars i b{display:block;height:100%;width:0;background:#fff}
+.sbars i.d b{width:100%}
+.sbars i.c b{animation:sfill 5s linear forwards}
+@keyframes sfill{from{width:0}to{width:100%}}
+.szl,.szr{position:absolute;top:0;bottom:0;z-index:3;cursor:pointer}
+.szl{left:0;width:35%}.szr{right:0;width:65%}
+.scount{position:absolute;right:8px;bottom:8px;z-index:4;background:#000b;border-radius:6px;padding:2px 8px;font-size:12px}
+
+/* ===== LIVE : plein écran spectateur ===== */
+.fsb{position:absolute;top:10px;right:10px;z-index:5;background:#000a;color:#fff;border:0;border-radius:8px;padding:6px 11px;cursor:pointer;font-size:17px;line-height:1}
+.fsb:hover{background:var(--c1);color:#000}
+.fsr{display:none;position:absolute;right:10px;bottom:10px;z-index:5;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.stage:fullscreen{width:100vw;height:100vh;aspect-ratio:auto;border-radius:0}
+.stage:-webkit-full-screen{width:100vw;height:100vh;aspect-ratio:auto;border-radius:0}
+.stage.fakefs{position:fixed;inset:0;z-index:90;width:100vw;height:100vh;height:100dvh;aspect-ratio:auto;border-radius:0}
+.stage:fullscreen .fsr,.stage:-webkit-full-screen .fsr,.stage.fakefs .fsr{display:flex}
+.stage:fullscreen .mst,.stage:-webkit-full-screen .mst,.stage.fakefs .mst{bottom:56px}
+
+/* ===== ÉDITEUR PHOTO ===== */
+#edc{display:block;width:100%;height:auto;border-radius:12px;background:#000;touch-action:none;cursor:grab}
+.edtools{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 6px}
+.edstk{display:none;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px;margin:8px 0}
+.edstk button{background:var(--sf2);border:0;border-radius:10px;font-size:24px;padding:4px;cursor:pointer}
+.edstk button:hover{background:var(--c1)}
+#edsel{background:var(--bg);border-radius:12px;padding:10px;margin:8px 0}
+#edsel .sr input[type=range]{width:60%;margin:0}
 
 /* ===== RESPONSIVE : s'adapte à chaque appareil ===== */
 html{font-size:clamp(13px,1.1vw,15px)}
@@ -218,11 +241,6 @@ button,.ni,.vc,.mt{cursor:pointer;touch-action:manipulation}
 }
 </style>
 <base target="_blank">
-<base target="_blank">
-<base target="_blank">
-<base target="_blank">
-<base target="_blank">
-<base target="_blank">
 </head>
 <body>
 <div id="app"><div style="display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;gap:16px;background:#0f0f17;color:#9a9ab8;font:14px system-ui,sans-serif"><div style="font-weight:900;font-size:38px;letter-spacing:-.5px;background:linear-gradient(90deg,#00e5ff,#ff2bd6);-webkit-background-clip:text;background-clip:text;color:transparent">PIDE Post</div><div style="display:flex;align-items:center;gap:10px"><span style="width:18px;height:18px;border:3px solid #252540;border-top-color:#00e5ff;border-radius:50%;animation:pp-spin 1s linear infinite;display:inline-block"></span>Chargement…</div></div><style>@keyframes pp-spin{to{transform:rotate(360deg)}}</style></div>
@@ -239,7 +257,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const TAG=/#([\p{L}\p{N}_]{2,30})/gu;
 const CATS=["Tout","Photo","Humour","Musique","Gaming","Voyage","Food","Actu","Autre"];
-const S={user:null,me:null,posts:[],users:{},likes:new Set(),votes:{},follows:new Set(),followers:new Set(),tab:"foryou",cat:"Tout",tag:null,q:"",view:{t:"feed"},gi:0,cm:{},ads:[],mood:"",notifs:[],lives:{},chat:null,abo:null,aboAll:false};
+const S={user:null,me:null,posts:[],users:{},likes:new Set(),votes:{},follows:new Set(),followers:new Set(),tab:"foryou",cat:"Tout",tag:null,q:"",view:{t:"feed"},gi:0,cm:{},ads:[],mood:"",notifs:[],lives:{},chat:null,abo:null,aboAll:false,ed:null};
 let L=null;
 const fmt=n=>n>=1e6?(n/1e6).toFixed(1)+" M":n>=1e3?(n/1e3).toFixed(1)+" k":(n||0);
 const ms=p=>p.createdAt?.toMillis?.()||Date.now();
@@ -252,7 +270,6 @@ const av=(uid,sz=36)=>{const u=S.users[uid]||{},n=u.name||"?";return u.photo?`<i
 const vb=uid=>S.users[uid]?.verif?`<span class="vb">✔ Validé</span>`:"";
 const normName=n=>String(n||"").trim().toLowerCase();
 // Pseudo unique : réservation dans « usernames/{pseudo en minuscules} » (doc = uid).
-// Règle Firestore conseillée : match /usernames/{n} { allow read: if request.auth != null; allow create, delete: if request.auth != null; }
 async function nameOwner(n){const low=normName(n);if(!low)return"";
   try{const d=await getDoc(doc(db,"usernames",low));if(d.exists())return d.data().uid||"?"}catch(e){}
   try{const q=await getDocs(query(collection(db,"users"),where("name","==",String(n).trim()),limit(5)));
@@ -273,7 +290,7 @@ const errMsg=e=>{const c=e?.code||"";return c in MSG?MSG[c]:(e?.message||"Erreur
 const showErr=m=>{S.err=m;const el=$("err");if(el)el.textContent=m};
 async function boot(u){
   window.A?.closeChat?.();
-  if(!u)GEMINI_KEY="";S.user=u;S.me=null;S.boot=null;S.err="";S.moments=undefined;S.pm=null;S.followers=new Set();S.abo=null;S.aboAll=false;
+  if(!u)GEMINI_KEY="";S.user=u;S.me=null;S.boot=null;S.err="";S.moments=undefined;S.pm=null;S.ed=null;S.followers=new Set();S.abo=null;S.aboAll=false;
   if(u){try{const d=await getDoc(doc(db,"users",u.uid));
       if(d.exists()){S.me=d.data();await loadSocial();await loadFeed();await loadNotifs();watchLives();loadGeminiKey()}}
     catch(e){console.error(e);S.boot=errMsg(e)}}
@@ -370,11 +387,20 @@ function adUpdate(){const el=$("aprice");if(!el)return;const n=S.adN;
   el.textContent=S.adFree?"Total : 0,00 € (code appliqué)":(n>=AD_MIN&&n<=AD_MAX?"Total : "+eur(adPrice(n)):"Entre "+AD_MIN+" et "+AD_MAX.toLocaleString("fr-FR")+" affichages");
   const pp=$("pp"),fr=$("afree");if(pp)pp.style.display=S.adFree?"none":"";if(fr)fr.style.display=S.adFree?"":"none"}
 
-/* ---------- Défilement rapide (style shorts, en posts) ---------- */
+/* ---------- Défilement rapide (style shorts, en posts) + STORIES ---------- */
+const STORY_MS=5000;
+function stSet(el,i){if(!el||!el.isConnected)return;const n=+el.dataset.n;i=((i%n)+n)%n;el.dataset.i=i;
+  el.querySelectorAll(".sti").forEach((m,k)=>m.classList.toggle("on",k===i));
+  const bars=el.querySelectorAll(".sbars i");bars.forEach((b,k)=>{b.className=k<i?"d":""});
+  const cur=bars[i];void cur.offsetWidth;cur.className="c";
+  const c=el.querySelector(".scount");if(c)c.textContent=(i+1)+" / "+n;
+  clearTimeout(el._t);el._t=setTimeout(()=>stSet(el,i+1),STORY_MS)}
+function stStop(el){clearTimeout(el._t);el.querySelectorAll(".sbars i.c").forEach(b=>b.className="")}
+function storyHTML(imgs){return `<div class="story" data-n="${imgs.length}" data-i="0"><div class="sbars">${imgs.map(()=>`<i><b></b></i>`).join("")}</div>${imgs.map((x,i)=>`<img class="sti${i?"":" on"}" src="${esc(x)}">`).join("")}<span class="scount">1 / ${imgs.length}</span><span class="szl" onclick="A.stp(this,-1)"></span><span class="szr" onclick="A.stp(this,1)"></span></div>`}
 function slideHTML(p){
   const imgs=(p.imgs||[]).length?p.imgs:(p.thumb?[p.thumb]:[]),bg=p.thumb||imgs[0]||"",only=!imgs.length,sv=(S.me.saved||[]).includes(p.id);
   return `<section class="sl" data-id="${esc(p.id)}">${bg?`<img class="sbgi" src="${esc(bg)}">`:`<div class="sbgc" style="background:linear-gradient(135deg,hsl(${hue(p.id)} 65% 32%),hsl(${hue(p.id)+50} 65% 22%))"></div>`}
-  <div class="sin"><div class="smd">${imgs.length?`<div class="sim">${imgs.map(x=>`<img loading="lazy" src="${esc(x)}">`).join("")}</div>${imgs.length>1?`<span class="bd">▣ ${imgs.length}</span>`:""}`:`<div class="tc" style="background:linear-gradient(135deg,hsl(${hue(p.id)} 65% 32%),hsl(${hue(p.id)+50} 65% 22%))">${esc((p.title||p.text||"").slice(0,220))}</div>`}</div>
+  <div class="sin"><div class="smd">${imgs.length>1?storyHTML(imgs):imgs.length?`<div class="sim">${imgs.map(x=>`<img loading="lazy" src="${esc(x)}">`).join("")}</div>`:`<div class="tc" style="background:linear-gradient(135deg,hsl(${hue(p.id)} 65% 32%),hsl(${hue(p.id)+50} 65% 22%))">${esc((p.title||p.text||"").slice(0,220))}</div>`}</div>
    <div class="sif"><div style="display:flex;align-items:center;gap:8px;cursor:pointer" onclick="A.profile('${esc(p.authorId)}')">${av(p.authorId,36)}<b>${esc(nm(p.authorId,p.authorName))}</b> ${vb(p.authorId)}</div>
     ${only?"":`${p.title?`<div class="ti">${esc(p.title)}</div>`:""}${p.text?`<div class="sx">${esc(p.text.slice(0,160))}</div>`:""}`}</div>
    <div class="sact"><button class="sb lk ${S.likes.has(p.id)?"on":""}" data-id="${esc(p.id)}" onclick="A.like('${esc(p.id)}')"><span>♥</span><small>${fmt(p.likes)}</small></button>
@@ -403,7 +429,10 @@ function renderSwipe(){
     const p=S.posts.find(x=>x.id===t.id);if(!p||p.authorId===S.user.uid)return;
     if(once("v_"+t.id)){p.views=(p.views||0)+1;updateDoc(doc(db,"posts",t.id),{views:increment(1)}).catch(()=>{});boost(p.tags,1)}
     if(once("i_"+t.id))updateDoc(doc(db,"posts",t.id),{impressions:increment(1)}).catch(()=>{})}),{root:sw,threshold:.6});
-  sw.querySelectorAll(".sl").forEach(c=>io.observe(c))}
+  sw.querySelectorAll(".sl").forEach(c=>io.observe(c));
+  // stories : lecture auto quand la slide est visible, arrêt quand elle sort
+  const io2=new IntersectionObserver(es=>es.forEach(e=>{const s=e.target.querySelector(".story");if(!s)return;if(e.isIntersecting)stSet(s,0);else stStop(s)}),{root:sw,threshold:.6});
+  sw.querySelectorAll(".sl").forEach(c=>io2.observe(c))}
 
 /* ---------- Dons (PayPal du créateur, optionnel) ---------- */
 const MAILRE=/^[^\s@]+@[^\s@]+\.[^\s@]+$/,USERRE=/^[A-Za-z0-9._-]{1,40}$/;
@@ -413,8 +442,6 @@ const donURL=(uid,n)=>{const d=donInfo(uid);n=Math.round(+n*100)/100;if(!d||!(n>
 const donBtn=uid=>donInfo(uid)&&uid!==S.user.uid?`<button class="btn" style="background:#ffcc00;color:#000" onclick="A.donate('${esc(uid)}')">💝 Faire un don</button>`:"";
 
 /* ---------- Messagerie (créateur ↔ abonnés) ---------- */
-// Une conversation = doc « convs/{uidA_uidB} » (uids triés) + sous-collection « msgs ».
-// state : "pending" (1er message envoyé, en attente) → "accepted" ou "refused" (bloque l'expéditeur, blockedBy = celui qui a refusé).
 const cidOf=(a,b)=>[a,b].sort().join("_");
 const canMsg=uid=>!!uid&&uid!==S.user.uid&&(S.follows.has(uid)||S.followers.has(uid));
 const msgBtn=uid=>canMsg(uid)?`<button class="btn" onclick="A.chat('${esc(uid)}')">💬 Message</button>`:"";
@@ -598,9 +625,9 @@ function drawChat(){
   if(c.bk!==k){c.bk=k;bar.innerHTML=h}}
 
 /* ---------- TEMPS FORTS DU LIVE (Gemini) ----------
-   Toutes les 15 s, une image du flux (écran ou caméra) est notée par Gemini de 0 à 10.
-   Les réactions et messages du chat ajoutent un bonus. À la fin du live, les meilleurs moments
-   sont sauvegardés dans « Mes moments » (collection Firestore « moments ») et proposés à la publication. */
+   Toutes les 15 s, une image est composée EXACTEMENT comme la voient les spectateurs
+   (écran + petite cam, cam en grand, écran en grand, + image affichée par le créateur),
+   puis notée par Gemini de 0 à 10. Les réactions/messages du chat ajoutent un bonus. */
 let GEMINI_KEY="";
 async function loadGeminiKey(){if(GEMINI_KEY)return GEMINI_KEY;
   try{const d=await getDoc(doc(db,"config","gemini"));GEMINI_KEY=d.exists()?String(d.data().key||""):""}
@@ -618,15 +645,27 @@ async function geminiScore(b64){
   const j=await r.json(),t=(j.candidates?.[0]?.content?.parts||[]).map(p=>p.text||"").join("");
   const o=JSON.parse(t.replace(/```json|```/g,"").trim());
   return Math.max(0,Math.min(10,+o.score||0))}
-function hlFrame(){
-  if(!L?.host)return null;const I=L.info||{};
-  const st=I.layout==="cam"?(L.camStream||L.scrStream):(L.scrStream||L.camStream);
-  if(!st)return null;
-  let v=L.hv;if(!v){v=L.hv=document.createElement("video");v.muted=true;v.playsInline=true}
+/* <video> cachés (un par flux) pour pouvoir dessiner les flux caméra et écran sur un même canvas */
+function hlVid(k,st){L.hvs=L.hvs||{};let v=L.hvs[k];
+  if(!st){if(v){v.srcObject=null;delete L.hvs[k]}return null}
+  if(!v){v=L.hvs[k]=document.createElement("video");v.muted=true;v.playsInline=true}
   if(v.srcObject!==st){v.srcObject=st;v.play().catch(()=>{});return null}
-  if(v.readyState<2||!v.videoWidth)return null;
-  const r=Math.min(1,640/v.videoWidth),c=document.createElement("canvas");c.width=Math.round(v.videoWidth*r);c.height=Math.round(v.videoHeight*r);
-  c.getContext("2d").drawImage(v,0,0,c.width,c.height);return c.toDataURL("image/jpeg",.65)}
+  return v.readyState>=2&&v.videoWidth?v:null}
+function hlImg(src){if(L.hiS!==src){L.hiS=src;L.hiE=new Image;L.hiE.src=src}return L.hiE}
+function hlFrame(){
+  if(!L?.host)return null;const I=L.info||{},cs=L.camStream,ss=L.scrStream;
+  const cv=hlVid("cam",cs),sv=hlVid("scr",ss);
+  if((cs&&!cv)||(ss&&!sv))return null; // un flux n'est pas encore prêt : on attend
+  const both=cv&&sv,mode=I.layout||"pip",main=both?(mode==="cam"?cv:sv):(cv||sv),pip=both&&mode==="pip"?cv:null;
+  const im=L.img?hlImg(L.img):null,imOk=!!(im&&im.complete&&im.naturalWidth);
+  if(!main&&!imOk)return null;
+  const W=640,H=360,c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d");g.fillStyle="#000";g.fillRect(0,0,W,H);
+  const fit=(el,w,h,x,y,bw,bh,cover)=>{const r=cover?Math.max(bw/w,bh/h):Math.min(bw/w,bh/h),dw=w*r,dh=h*r;g.save();g.beginPath();g.rect(x,y,bw,bh);g.clip();g.drawImage(el,x+(bw-dw)/2,y+(bh-dh)/2,dw,dh);g.restore()};
+  if(main)fit(main,main.videoWidth,main.videoHeight,0,0,W,H,false);
+  if(pip){const P=I.pip||{x:70,y:66,w:26},pw=W*P.w/100,ph=pw*9/16,px=W*P.x/100,py=H*P.y/100;
+    fit(pip,pip.videoWidth,pip.videoHeight,px,py,pw,ph,true);g.strokeStyle="#fff";g.lineWidth=2;g.strokeRect(px,py,pw,ph)}
+  if(imOk){g.fillStyle="rgba(0,0,0,.87)";g.fillRect(0,0,W,H);fit(im,im.naturalWidth,im.naturalHeight,0,0,W,H,false)}
+  return c.toDataURL("image/jpeg",.65)}
 async function hlTick(){
   if(!L?.host||L.hlBusy)return;const img=hlFrame();if(!img)return;
   const me=L,act=L.act||0;L.act=0;L.hlBusy=1;
@@ -656,19 +695,84 @@ function drawPM(){const m=S.pm;if(!m)return;
     <div style="margin-top:12px"><button class="pri" onclick="A.pmStep()">Oui, choisir mes photos</button> <button class="btn" onclick="A.pmLater()">Non, garder pour plus tard</button></div></div></div>`}
   else{
     $("modal").innerHTML=`<div class="modal"><div class="box"><h3 style="margin-top:0">Poster dans Live Rest</h3>
-    <div class="sub">Clique sur les photos à publier (max ${HL_MAXPOST}) : <b id="pmn">${m.sel.size}</b> choisie(s).</div>
-    <div class="mg" style="margin:12px 0">${m.items.map((i,k)=>`<div class="mt ${m.sel.has(k)?"on":""}" onclick="A.pmTog(${k},this)"><img src="${si(i.img)}"><span class="ck">✓</span></div>`).join("")}</div>
+    <div class="sub">Clique sur les photos à publier (max ${HL_MAXPOST}) : <b id="pmn">${m.sel.size}</b> choisie(s). Elles seront publiées ensemble en <b>story</b>. Utilise ✏️ pour modifier une photo (flou, texte, stickers).</div>
+    <div class="mg" style="margin:12px 0">${m.items.map((i,k)=>`<div class="mt ${m.sel.has(k)?"on":""}" onclick="A.pmTog(${k},this)"><img src="${si(i.img)}"><span class="ck">✓</span><button class="edb" title="Modifier la photo" onclick="event.stopPropagation();A.edOpen(${k})">✏️</button>${i.ed?`<span class="edd">modifiée</span>`:""}</div>`).join("")}</div>
     <input id="pmt" maxlength="100" placeholder="Titre (optionnel)" value="${esc(m.title||"")}">
-    <textarea id="pmd" rows="4" maxlength="2000" placeholder="Décris ce moment… ajoute des #hashtags"></textarea>
+    <textarea id="pmd" rows="4" maxlength="2000" placeholder="Décris ce moment… ajoute des #hashtags">${esc(m.desc||"")}</textarea>
     <div class="err" id="err"></div>
-    <button class="pri" id="pmb" onclick="A.pmPublish()">Publier</button> <button class="btn" onclick="A.pmLater()">Plus tard</button></div></div>`}}
+    <button class="pri" id="pmb" onclick="A.pmPublish()">Publier la story</button> <button class="btn" onclick="A.pmLater()">Plus tard</button></div></div>`}}
+
+/* ---------- ÉDITEUR PHOTO : flou, texte, stickers, éléments redimensionnables ---------- */
+const EMOJIS=["😂","🔥","❤️","😍","😎","👑","⭐","💯","🎉","👍","😮","💀","🚀","🤣","😭","🥳","👀","💥","🙌","🤯","😈","💎","🍕","🎮","⚡","🌈","🏆","💰"];
+const EMF='"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+const edFS=l=>(l.k==="s"?64:40)*l.sc;
+const edFont=l=>l.k==="s"?`${edFS(l)}px ${EMF}`:`800 ${edFS(l)}px system-ui,sans-serif`;
+function edBox(g,l){if(l.k==="b")return{w:l.w0*l.sc,h:l.h0*l.sc};
+  g.font=edFont(l);const fs=edFS(l);return{w:Math.max(fs*.8,g.measureText(l.txt||" ").width+fs*.2),h:fs*1.3}}
+/* flou compatible partout (iOS inclus) : réduction progressive puis agrandissement lissé */
+function pixBlur(g,x,y,w,h,k){
+  x=Math.max(0,Math.floor(x));y=Math.max(0,Math.floor(y));w=Math.min(g.canvas.width-x,Math.ceil(w));h=Math.min(g.canvas.height-y,Math.ceil(h));
+  if(w<2||h<2||k<=1)return;
+  let c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d").drawImage(g.canvas,x,y,w,h,0,0,w,h);
+  const tw=Math.max(1,Math.round(w/k)),th=Math.max(1,Math.round(h/k));
+  while(c.width/2>tw&&c.height/2>th){const n=document.createElement("canvas");n.width=Math.max(tw,Math.floor(c.width/2));n.height=Math.max(th,Math.floor(c.height/2));const q=n.getContext("2d");q.imageSmoothingQuality="high";q.drawImage(c,0,0,n.width,n.height);c=n}
+  const n=document.createElement("canvas");n.width=tw;n.height=th;const q=n.getContext("2d");q.imageSmoothingQuality="high";q.drawImage(c,0,0,tw,th);
+  g.save();g.beginPath();g.rect(x,y,w,h);g.clip();g.imageSmoothingEnabled=true;g.imageSmoothingQuality="high";g.drawImage(n,0,0,tw,th,x,y,w,h);g.restore()}
+function edDraw(ui){const E=S.ed;if(!E||!E.cv)return;const c=E.cv,g=c.getContext("2d");
+  g.clearRect(0,0,c.width,c.height);g.drawImage(E.img,0,0,c.width,c.height);
+  if(E.blur>0)pixBlur(g,0,0,c.width,c.height,1+E.blur*1.6);
+  E.layers.forEach(l=>{
+    if(l.k==="b"){const b=edBox(g,l);pixBlur(g,l.x-b.w/2,l.y-b.h/2,b.w,b.h,12);return}
+    g.save();g.translate(l.x,l.y);g.rotate(l.rot*Math.PI/180);g.font=edFont(l);g.textAlign="center";g.textBaseline="middle";
+    if(l.k==="t"){g.lineJoin="round";g.lineWidth=edFS(l)*.14;g.strokeStyle="#000";g.strokeText(l.txt,0,0);g.fillStyle=l.col;g.fillText(l.txt,0,0)}
+    else g.fillText(l.txt,0,0);
+    g.restore()});
+  const l=E.layers[E.sel];
+  if(ui&&l){const b=edBox(g,l);g.save();g.translate(l.x,l.y);g.rotate((l.k==="b"?0:l.rot)*Math.PI/180);
+    g.setLineDash([6,4]);g.lineWidth=2;g.strokeStyle="#00e5ff";g.strokeRect(-b.w/2,-b.h/2,b.w,b.h);g.setLineDash([]);
+    g.fillStyle="#00e5ff";g.beginPath();g.arc(b.w/2,b.h/2,9,0,7);g.fill();g.strokeStyle="#000";g.lineWidth=1;g.stroke();g.restore()}}
+function edPos(e){const c=S.ed.cv,r=c.getBoundingClientRect();return{x:(e.clientX-r.left)*c.width/r.width,y:(e.clientY-r.top)*c.height/r.height,k:c.width/r.width}}
+function edLocal(l,p){const a=(l.k==="b"?0:l.rot)*Math.PI/180,dx=p.x-l.x,dy=p.y-l.y;return{x:dx*Math.cos(a)+dy*Math.sin(a),y:-dx*Math.sin(a)+dy*Math.cos(a)}}
+function edDown(e){const E=S.ed;if(!E)return;const g=E.cv.getContext("2d"),p=edPos(e);
+  try{E.cv.setPointerCapture(e.pointerId)}catch(_){}
+  const cur=E.layers[E.sel];
+  if(cur){const b=edBox(g,cur),q=edLocal(cur,p);
+    if(Math.hypot(q.x-b.w/2,q.y-b.h/2)<=18*p.k){E.drag={m:"r",sc0:cur.sc,d0:Math.hypot(p.x-cur.x,p.y-cur.y)||1};return}}
+  for(let i=E.layers.length-1;i>=0;i--){const m=E.layers[i],b=edBox(g,m),q=edLocal(m,p);
+    if(Math.abs(q.x)<=b.w/2+4&&Math.abs(q.y)<=b.h/2+4){E.sel=i;E.drag={m:"m",ox:p.x-m.x,oy:p.y-m.y};edSelUI();edDraw(true);return}}
+  E.sel=-1;E.drag=null;edSelUI();edDraw(true)}
+function edMove(e){const E=S.ed;if(!E||!E.drag)return;const l=E.layers[E.sel];if(!l)return;const p=edPos(e);
+  if(E.drag.m==="m"){l.x=p.x-E.drag.ox;l.y=p.y-E.drag.oy}
+  else{l.sc=Math.max(.2,Math.min(6,E.drag.sc0*Math.hypot(p.x-l.x,p.y-l.y)/E.drag.d0));const z=$("edsz");if(z)z.value=l.sc}
+  edDraw(true)}
+function edUp(){if(S.ed)S.ed.drag=null}
+function edWheel(e){const E=S.ed,l=E?.layers[E.sel];if(!l)return;e.preventDefault();
+  l.sc=Math.max(.2,Math.min(6,l.sc*(e.deltaY<0?1.08:1/1.08)));const z=$("edsz");if(z)z.value=l.sc;edDraw(true)}
+function edSelUI(){const E=S.ed,el=$("edsel");if(!el||!E)return;const l=E.layers[E.sel];
+  if(!l){el.innerHTML=`<div class="sub">Touche un élément pour le déplacer / modifier, ou ajoutes-en un avec les boutons ci-dessus.</div>`;return}
+  el.innerHTML=`${l.k==="t"?`<input id="edtx" maxlength="60" value="${esc(l.txt)}" placeholder="Ton texte" oninput="A.edProp('txt',this.value)"><div class="sr" style="border:0;padding:4px 0"><span>Couleur</span><input type="color" value="${esc(l.col)}" style="width:64px;padding:0;height:36px" oninput="A.edProp('col',this.value)"></div>`:""}
+  <div class="sr" style="border:0;padding:4px 0"><span>Taille</span><input id="edsz" type="range" min=".2" max="6" step=".05" value="${l.sc}" oninput="A.edProp('sc',+this.value)"></div>
+  ${l.k!=="b"?`<div class="sr" style="border:0;padding:4px 0"><span>Rotation</span><input type="range" min="-180" max="180" value="${l.rot}" oninput="A.edProp('rot',+this.value)"></div>`:""}
+  <div style="margin-top:6px"><button class="btn" onclick="A.edScale(1.15)">＋ Agrandir</button> <button class="btn" onclick="A.edScale(1/1.15)">－ Rapetisser</button> <button class="dg" onclick="A.edDel()">🗑 Supprimer</button></div>`}
+function edModal(){const E=S.ed;
+  $("modal").innerHTML=`<div class="modal"><div class="box" style="max-width:760px"><h3 style="margin-top:0">✏️ Modifier la photo</h3>
+  <canvas id="edc"></canvas>
+  <div class="edtools"><button class="btn" onclick="A.edText()">🔤 Texte</button><button class="btn" onclick="A.edBlurBox()">▦ Zone floue</button><button class="btn" onclick="A.edStk()">😀 Stickers</button></div>
+  <div class="edstk" id="edstk">${EMOJIS.map(e=>`<button onclick="A.edAddStk('${e}')">${e}</button>`).join("")}</div>
+  <div class="sr" style="border:0;padding:4px 0"><span>🌫 Flou de la photo</span><input type="range" min="0" max="10" step=".5" value="${E.blur}" style="width:55%;margin:0" oninput="A.edBlur(+this.value)"></div>
+  <div id="edsel"></div>
+  <div class="sub">Glisse un élément pour le déplacer · tire le point bleu (coin) pour le redimensionner.</div>
+  <div style="margin-top:12px"><button class="pri" onclick="A.edSave()">✓ Enregistrer</button> <button class="btn" onclick="A.edCancel()">Annuler</button> <button class="btn" onclick="A.edReset()">↺ Tout effacer</button></div></div></div>`;
+  const c=$("edc"),im=E.img,W=Math.min(im.naturalWidth,720),H=Math.round(W*im.naturalHeight/im.naturalWidth);c.width=W;c.height=H;E.cv=c;
+  c.addEventListener("pointerdown",edDown);c.addEventListener("pointermove",edMove);c.addEventListener("pointerup",edUp);c.addEventListener("pointercancel",edUp);c.addEventListener("wheel",edWheel,{passive:false});
+  edSelUI();edDraw(true)}
 async function renderMoments(){
   $("ct").innerHTML="<p>Chargement…</p>";
   if(!S.moments){try{const q=await getDocs(query(collection(db,"moments"),where("uid","==",S.user.uid)));S.moments=q.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>ms(b)-ms(a))}
     catch(e){return $("ct").innerHTML=`<p class="err">${esc(errMsg(e))}</p><div class="sub">Ajoute dans les règles Firestore : match /moments/{id} { allow read, delete: if request.auth != null && resource.data.uid == request.auth.uid; allow create: if request.auth != null && request.resource.data.uid == request.auth.uid; }</div>`}}
   S.msel=new Set();drawMoments()}
 function drawMoments(){const l=S.moments||[];
-  $("ct").innerHTML=`<div style="max-width:900px"><h2 style="margin-top:0">🎞️ Mes moments</h2><div class="sub" style="margin-bottom:12px">Les temps forts de tes lives, gardés ici rien que pour toi. Sélectionne ceux à poster dans Live Rest.</div>
+  $("ct").innerHTML=`<div style="max-width:900px"><h2 style="margin-top:0">🎞️ Mes moments</h2><div class="sub" style="margin-bottom:12px">Les temps forts de tes lives, gardés ici rien que pour toi. Sélectionne ceux à poster dans Live Rest (ils seront publiés ensemble en story, et tu pourras les modifier avant).</div>
   ${l.length?`<div class="mg">${l.map(m=>`<div class="mt ${S.msel.has(m.id)?"on":""}" onclick="A.momTog('${esc(m.id)}',this)"><img loading="lazy" src="${si(m.img)}"><span class="ck">✓</span><span class="msc">${esc(m.title||"")}</span></div>`).join("")}</div>
   <div style="margin-top:14px"><button class="pri" onclick="A.momPost()">Poster la sélection</button> <button class="dg" onclick="A.momDel()">Supprimer la sélection</button></div>`
   :`<div class="empty">Aucun moment pour l'instant.<br>Lance un live avec ta caméra ou ton écran : Gemini repère les meilleurs instants.<br><button class="pri" onclick="A.liveModal()">🔴 Lancer un live</button></div>`}</div>`}
@@ -689,9 +793,12 @@ function watchLives(){if(S.lw)return;S.lw=1;
 const waitIce=(pc,t=4000)=>new Promise(res=>{if(pc.iceGatheringState==="complete")return res();
   const h=()=>{if(pc.iceGatheringState==="complete"){clearTimeout(tm);pc.removeEventListener("icegatheringstatechange",h);res()}},tm=setTimeout(()=>{pc.removeEventListener("icegatheringstatechange",h);res()},t);
   pc.addEventListener("icegatheringstatechange",h)});
-function leaveLive(){if(!L)return;clearInterval(L.hb);clearInterval(L.hlT);clearTimeout(L.ct);L.un.forEach(f=>{try{f()}catch(e){}});
+function exitFS(){const st=$("stage");if(st)st.classList.remove("fakefs");document.body.style.overflow="";
+  try{const fe=document.fullscreenElement||document.webkitFullscreenElement;if(fe)(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(e){}
+  try{screen.orientation?.unlock?.()}catch(e){}}
+function leaveLive(){if(!L)return;exitFS();clearInterval(L.hb);clearInterval(L.hlT);clearTimeout(L.ct);L.un.forEach(f=>{try{f()}catch(e){}});
   Object.values(L.pcs||{}).forEach(p=>p.close());L.pc?.close();
-  if(L.hv)L.hv.srcObject=null;
+  if(L.hvs)Object.values(L.hvs).forEach(v=>{v.srcObject=null});
   if(L.host)[L.stream,L.camStream,L.scrStream].forEach(st=>st&&st.getTracks().forEach(t=>t.stop()));
   if(L.audio)L.audio.srcObject=null;if(L.aul)Object.values(L.aul).forEach(a=>{a.srcObject=null});
   if(L.musEl){try{L.musEl.pause();L.musEl.onended=null}catch(e){}}if(L.actx)L.actx.close().catch(()=>{});
@@ -813,11 +920,12 @@ function renderLive(){
   if(!l){S.view={t:"feed"};return render()}
   const host=L.host,fl=S.follows.has(l.hostId);
   $("ct").innerHTML=`<div class="lv"><div>
-   <div class="stage" id="stage"><div id="agv" style="position:absolute;inset:0;z-index:0"></div><span class="onair">🔴 EN DIRECT</span><span class="mst" id="mic"></span></div>
+   <div class="stage" id="stage"><div id="agv" style="position:absolute;inset:0;z-index:0"></div><span class="onair">🔴 EN DIRECT</span><span class="mst" id="mic"></span>
+    ${host?"":`<button class="fsb" id="fsb" title="Mettre le live en grand écran" onclick="A.fs()">⛶</button><div class="fsr">${["❤️","🔥","😂","👏","😮"].map(e=>`<button class="chip" onclick="A.react('${e}')">${e}</button>`).join("")}</div>`}</div>
    <h2 class="h1" style="margin:14px 0 0">${esc(l.title)}</h2>
    <div class="ab"><span>${av(l.hostId,44)}</span><div><b>${esc(nm(l.hostId,l.hostName))}</b><div class="sub" id="ln"></div></div><span class="sp"></span>
    ${host?`<button class="btn" onclick="A.mic()">🎙️ Micro</button><button class="btn" id="bcam" onclick="A.toggleCam()">📷 Caméra</button><button class="btn" id="bscr" onclick="A.toggleScr()">🖥 Écran</button><select style="width:auto;margin:0" title="Affichage" onchange="A.layout(this.value)"><option value="pip" ${l.layout!=="cam"&&l.layout!=="scr"?"selected":""}>Écran + petite cam</option><option value="cam" ${l.layout==="cam"?"selected":""}>Cam en grand</option><option value="scr" ${l.layout==="scr"?"selected":""}>Écran en grand</option></select><button class="btn" onclick="A.livePoll()">📊 Sondage</button><label class="btn">🖼 Image<input type="file" accept="image/*" hidden onchange="A.liveImg(this)"></label><label class="btn" title="Change la miniature affichée sur l'accueil">🖼 Miniature<input type="file" accept="image/*" hidden onchange="A.liveThumb(this)"></label><button class="btn" onclick="A.music()">🎵 Musique</button><button class="btn" onclick="A.rmImg()">Retirer l'image</button><button class="dg" onclick="A.endLive()">Terminer</button>`
-   :`${donBtn(l.hostId)}<button class="fol ${fl?"on":""}" onclick="A.follow('${l.hostId}')">${fl?"✓ Abonné":"+ S'abonner"}</button><button class="btn" onclick="A.home()">Quitter</button>`}</div>
+   :`${donBtn(l.hostId)}<button class="btn" onclick="A.fs()">⛶ Grand écran</button><button class="fol ${fl?"on":""}" onclick="A.follow('${l.hostId}')">${fl?"✓ Abonné":"+ S'abonner"}</button><button class="btn" onclick="A.home()">Quitter</button>`}</div>
    <div id="lpoll"></div></div>
    <div class="chat"><h4 style="margin:0 0 8px">💬 Chat en direct</h4><div class="msgs" id="lchat"></div>
     <div style="margin:8px 0">${["❤️","🔥","😂","👏","😮"].map(e=>`<button class="chip" onclick="A.react('${e}')">${e}</button>`).join(" ")}</div>
@@ -866,6 +974,15 @@ const A=window.A={
   cat(c){S.cat=c;renderFeed()},
   swipe(tab){goSwipe(tab)},
   snap(d){const sw=$("sw");if(sw)sw.scrollBy({top:d*sw.clientHeight,behavior:"smooth"})},
+  /* --- Story : passer à la photo suivante / précédente --- */
+  stp(el,d){const s=el.closest(".story");if(s)stSet(s,(+s.dataset.i)+d)},
+  /* --- Live : plein écran spectateur --- */
+  fs(){const st=$("stage");if(!st)return;
+    const fe=document.fullscreenElement||document.webkitFullscreenElement;
+    if(fe||st.classList.contains("fakefs"))return exitFS();
+    const rq=st.requestFullscreen||st.webkitRequestFullscreen;
+    const fake=()=>{st.classList.add("fakefs");document.body.style.overflow="hidden"};
+    if(rq){try{const r=rq.call(st);if(r&&r.then)r.then(()=>{try{screen.orientation?.lock?.("landscape").catch(()=>{})}catch(e){}}).catch(fake)}catch(e){fake()}}else fake()},
   /* --- Mes abonnés (Paramètres) --- */
   async loadAbo(){const el=$("abo");if(!el)return;
     try{const g=await getDocs(query(collection(db,"follows"),where("to","==",S.user.uid)));
@@ -908,15 +1025,16 @@ const A=window.A={
   moments(){S.view={t:"moments"};render();scrollTo(0,0)},
   momTog(id,el){if(S.msel.has(id))S.msel.delete(id);else S.msel.add(id);el.classList.toggle("on",S.msel.has(id))},
   momPost(){const items=(S.moments||[]).filter(m=>S.msel.has(m.id));if(!items.length)return toast("Sélectionne au moins une photo");
-    S.pm={items,sel:new Set(items.slice(0,HL_MAXPOST).map((_,i)=>i)),step:"pick",title:items[0].title||""};drawPM()},
+    S.pm={items,sel:new Set(items.slice(0,HL_MAXPOST).map((_,i)=>i)),step:"pick",title:items[0].title||"",desc:""};drawPM()},
   async momDel(){const ids=[...S.msel];if(!ids.length)return toast("Sélectionne au moins une photo");if(!confirm("Supprimer "+ids.length+" photo(s) ?"))return;
     try{await Promise.all(ids.map(id=>deleteDoc(doc(db,"moments",id))));S.moments=S.moments.filter(m=>!S.msel.has(m.id));S.msel=new Set();drawMoments()}catch(e){alert(errMsg(e))}},
-  hlAsk(items,title){S.pm={items,sel:new Set(items.slice(0,4).map((_,i)=>i)),step:"ask",title};drawPM()},
+  hlAsk(items,title){S.pm={items,sel:new Set(items.slice(0,4).map((_,i)=>i)),step:"ask",title,desc:""};drawPM()},
   pmStep(){if(!S.pm)return;S.pm.step="pick";drawPM()},
-  pmLater(){S.pm=null;A.close();if(S.view.t==="moments")drawMoments()},
+  pmLater(){S.pm=null;S.ed=null;A.close();if(S.view.t==="moments")drawMoments()},
   pmTog(i,el){const m=S.pm;if(!m)return;
     if(m.sel.has(i))m.sel.delete(i);else{if(m.sel.size>=HL_MAXPOST)return toast("Maximum "+HL_MAXPOST+" photos");m.sel.add(i)}
     el.classList.toggle("on",m.sel.has(i));const n=$("pmn");if(n)n.textContent=m.sel.size},
+  /* Toutes les photos cochées sont publiées dans UN seul post : affiché en story dans Live Rest */
   async pmPublish(){const m=S.pm;if(!m)return;
     const sel=[...m.sel].sort((a,b)=>a-b).map(i=>m.items[i]);
     if(!sel.length)return showErr("Choisis au moins une photo.");
@@ -932,6 +1050,31 @@ const A=window.A={
       S.moments=(S.moments||[]).filter(x=>!ids.has(x.id));S.pm=null;
       await loadFeed();A.close();S.swStart=rf.id;S.swUid=S.user.uid;S.tab="foryou";S.view={t:"swipe"};render()}
     catch(e){showErr(errMsg(e));$("pmb").disabled=false}},
+  /* --- Éditeur photo --- */
+  edOpen(k){const m=S.pm;if(!m)return;const it=m.items[k];if(!it)return;
+    m.title=$("pmt")?.value??m.title;m.desc=$("pmd")?.value??m.desc;
+    it.orig=it.orig||it.img;
+    const im=new Image;im.onload=()=>{
+      S.ed={k,img:im,cv:null,layers:JSON.parse(JSON.stringify(it.ed?.layers||[])),blur:it.ed?.blur||0,sel:-1,drag:null};edModal()};
+    im.onerror=()=>toast("Photo illisible");im.src=it.orig},
+  edAdd(l){const E=S.ed;if(!E)return;E.layers.push(l);E.sel=E.layers.length-1;edSelUI();edDraw(true)},
+  edText(){const c=S.ed.cv;A.edAdd({k:"t",txt:"Texte",col:"#ffffff",x:c.width/2,y:c.height/2,sc:1.2,rot:0});
+    const i=$("edtx");if(i){i.focus();i.select()}},
+  edBlurBox(){const c=S.ed.cv;A.edAdd({k:"b",x:c.width/2,y:c.height/2,w0:c.width*.4,h0:c.height*.3,sc:1,rot:0})},
+  edStk(){const p=$("edstk");if(p)p.style.display=p.style.display==="grid"?"none":"grid"},
+  edAddStk(e){const c=S.ed.cv;A.edAdd({k:"s",txt:e,x:c.width/2+(Math.random()*60-30),y:c.height/2+(Math.random()*40-20),sc:1.3,rot:0})},
+  edBlur(v){if(!S.ed)return;S.ed.blur=v;edDraw(true)},
+  edProp(k,v){const E=S.ed,l=E?.layers[E.sel];if(!l)return;l[k]=k==="sc"?Math.max(.2,Math.min(6,v)):v;edDraw(true)},
+  edScale(f){const E=S.ed,l=E?.layers[E.sel];if(!l)return;l.sc=Math.max(.2,Math.min(6,l.sc*f));const z=$("edsz");if(z)z.value=l.sc;edDraw(true)},
+  edDel(){const E=S.ed;if(!E||E.sel<0)return;E.layers.splice(E.sel,1);E.sel=-1;edSelUI();edDraw(true)},
+  edReset(){const E=S.ed;if(!E)return;E.layers=[];E.blur=0;E.sel=-1;edModal()},
+  edSave(){const E=S.ed,m=S.pm;if(!E||!m)return;const it=m.items[E.k];
+    E.sel=-1;edDraw(false);
+    const d=E.cv.toDataURL("image/jpeg",.78);
+    it.img=d;it.ed=(E.layers.length||E.blur>0)?{layers:E.layers,blur:E.blur}:null;
+    if(!it.ed)it.img=it.orig;
+    S.ed=null;drawPM()},
+  edCancel(){S.ed=null;drawPM()},
   async loadMonet(){const el=$("monet");if(!el)return;const uid=S.user.uid;
     try{const [ps,er,po,mo,ac]=await Promise.all([getDocs(query(collection(db,"posts"),where("authorId","==",uid))),getDocs(query(collection(db,"earnings"),where("to","==",uid),limit(5000))),getDocs(query(collection(db,"payouts"),where("uid","==",uid))),S.me.monet?getDoc(doc(db,"monet",uid)):Promise.resolve(null),getDoc(doc(db,"monetReqs",uid))]);
       const reqs=po.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>ms(b)-ms(a)),earned=er.size,used=reqs.filter(r=>r.status!=="refused").reduce((a,r)=>a+(r.cents||0),0);
@@ -1098,15 +1241,13 @@ const A=window.A={
     <label class="btn" style="display:inline-block;margin:8px 0 0">🖼 Miniature du live (optionnel)<input id="lth" type="file" accept="image/*" hidden onchange="A.thPrev(this)"></label>
     <div class="sub" style="margin-top:6px">C'est l'image affichée sur l'accueil : choisis-en une qui donne envie de cliquer.</div><div class="prev big" id="lthp"></div>
     <div class="sub" style="margin-top:8px">Ton micro sera partagé : tous les spectateurs t'entendent en direct. Tu peux lancer des sondages et afficher des images.</div>
-    <div class="sub" style="margin-top:8px">✨ Si tu partages ta caméra ou ton écran, Gemini repère les temps forts de ton live. À la fin, tu pourras les poster dans Live Rest ou les garder dans « Mes moments ».</div>
+    <div class="sub" style="margin-top:8px">✨ Si tu partages ta caméra ou ton écran, Gemini repère les temps forts de ton live (avec exactement l'image que voient tes spectateurs). À la fin, tu pourras les modifier puis les poster en story dans Live Rest, ou les garder dans « Mes moments ».</div>
     <div class="err" id="err"></div><button class="pri" onclick="A.startLive()">Démarrer le live</button> <button class="btn" onclick="A.close()">Annuler</button></div></div>`},
   async startLive(){
     const t=$("lt").value.trim();if(t.length<3)return showErr("Donne un titre au live (3 caractères min.).");
     let thumb="";const tf=$("lth").files[0];
     if(tf){try{thumb=await shrink(tf,640,.7)}catch(e){return showErr(errMsg(e))}if(thumb.length>600000)return showErr("Miniature trop lourde : choisis une autre image.")}
     // CORRECTIF AUDIO : l'AudioContext DOIT etre cree et resume dans le geste utilisateur (ce clic).
-    // Cree apres un await (getUserMedia / Firestore), il demarre "suspended" : micro et musique
-    // deviennent inaudibles pour tous les spectateurs.
     let preAC=null;try{const AC0=window.AudioContext||window.webkitAudioContext;preAC=new AC0();if(preAC.state==="suspended")preAC.resume().catch(()=>{})}catch(e){}
     let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}})}catch(e){try{preAC&&preAC.close()}catch(_){};return showErr("Micro refusé ou introuvable : autorise-le dans le navigateur.")}
     const uid=S.user.uid;let id;
@@ -1206,6 +1347,7 @@ addEventListener("resize",fitSwipe);
 addEventListener("keydown",e=>{if(S.view?.t!=="swipe"||/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||""))return;
   if(e.key==="ArrowDown"||e.key==="PageDown"){e.preventDefault();A.snap(1)}else if(e.key==="ArrowUp"||e.key==="PageUp"){e.preventDefault();A.snap(-1)}});
 addEventListener("pagehide",()=>{if(L?.host)updateDoc(lref(L.id),{liveOn:false}).catch(()=>{})});
+document.addEventListener("fullscreenchange",()=>{if(!document.fullscreenElement){try{screen.orientation?.unlock?.()}catch(e){}}});
 </script>
 </body>
 </html>
