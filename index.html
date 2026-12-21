@@ -341,7 +341,7 @@ const boost=(tags,n)=>{if(!tags?.length||!S.me)return;const u={};S.me.tagWeights
 /* ---------- Pubs des membres (payées via PayPal) ---------- */
 const PP_ID="BAAOY-3l2WzsOQ6F0YFXbK_i_Lp2PvWuxUpRcqnRuTy208H6QWOGuD7HFdj8Y-aWmFGLRsbPJW2MCRcaKo"; // Client ID PayPal (public). Jamais le Secret ici.
 const AD_UNIT=100,AD_RATE=2,AD_MIN=100,AD_MAX=100000,AD_DAYS=7; // 2 € / 100 affichages ; diffusion étalée sur 7 jours minimum
-const PROMO_H="0ba83311151315448242301c307b5a76ec21ae3cac53a28c2b74ecd08d4a2144"; // SHA-256 du code (le code n'apparaît pas en clair)
+const PROMO_H="163c1e9ebea13fd38f98216f5968acc6e76eaf52b5c4183bfde1d589fd362d0e"; // SHA-256 du code (le code n'apparaît pas en clair)
 const sha=async s=>[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s)))].map(b=>b.toString(16).padStart(2,"0")).join("");
 const codeOK=async()=>{const v=($("ac")?.value||"").trim();if(!v||!crypto.subtle)return false;return (await sha(v))===PROMO_H};
 const adPrice=n=>Math.round(n/AD_UNIT*AD_RATE*100)/100;
